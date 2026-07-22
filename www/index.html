@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Drone Intelligent — Surveillance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1210;
+      --panel: #121a17;
+      --ink: #e8f0ea;
+      --muted: #8aa396;
+      --accent: #3dd68c;
+      --warn: #ffb020;
+      --danger: #ff5c5c;
+      --line: rgba(232, 240, 234, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 60% 40% at 80% 0%, rgba(61, 214, 140, 0.14), transparent 55%),
+        radial-gradient(ellipse 50% 35% at 10% 100%, rgba(255, 176, 32, 0.08), transparent 50%),
+        var(--bg);
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 1rem; flex-wrap: wrap;
+      padding: 1.4rem clamp(1rem, 4vw, 2.5rem) 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      font-family: Syne, sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.03em;
+    }
+    .sub { color: var(--muted); margin: 0.25rem 0 0; font-size: 0.92rem; }
+    .live {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      color: var(--accent); font-weight: 700; font-size: 0.85rem;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 0 0 rgba(61, 214, 140, 0.6);
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse {
+      70% { box-shadow: 0 0 0 10px rgba(61, 214, 140, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(61, 214, 140, 0); }
+    }
+    main {
+      max-width: 1100px; margin: 0 auto;
+      padding: 1.4rem clamp(1rem, 4vw, 2.5rem) 2.5rem;
+      display: grid; gap: 1rem;
+      grid-template-columns: 1.2fr 1fr;
+    }
+    @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+    .panel {
+      background: rgba(18, 26, 23, 0.9);
+      border: 1px solid var(--line);
+      padding: 1.1rem 1.2rem;
+    }
+    .panel h2 {
+      font-family: Syne, sans-serif;
+      font-size: 1rem; margin: 0 0 0.9rem;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .map {
+      position: relative; min-height: 320px;
+      background:
+        linear-gradient(rgba(61,214,140,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(61,214,140,0.05) 1px, transparent 1px),
+        #0e1613;
+      background-size: 28px 28px, 28px 28px, auto;
+      overflow: hidden;
+    }
+    .drone-marker {
+      position: absolute; width: 18px; height: 18px;
+      margin: -9px 0 0 -9px;
+      background: var(--accent);
+      clip-path: polygon(50% 0%, 100% 100%, 50% 70%, 0% 100%);
+      transition: left 0.35s linear, top 0.35s linear, transform 0.35s linear;
+      filter: drop-shadow(0 0 8px rgba(61, 214, 140, 0.7));
+    }
+    .wp {
+      position: absolute; width: 8px; height: 8px; margin: -4px;
+      border: 1px solid var(--warn); border-radius: 50%;
+      opacity: 0.7;
+    }
+    .stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;
+    }
+    .stat strong {
+      display: block; font-family: Syne, sans-serif; font-size: 1.25rem; margin-top: 0.15rem;
+    }
+    .stat span { color: var(--muted); font-size: 0.78rem; }
+    .battery-bar {
+      height: 8px; background: #1c2822; margin-top: 0.7rem; overflow: hidden;
+    }
+    .battery-bar > i {
+      display: block; height: 100%; background: var(--accent); width: 100%;
+      transition: width 0.3s;
+    }
+    .alert {
+      grid-column: 1 / -1;
+      border-left: 3px solid var(--danger);
+      background: rgba(255, 92, 92, 0.08);
+      min-height: 4.5rem;
+    }
+    .alert.ok { border-left-color: var(--accent); background: rgba(61, 214, 140, 0.06); }
+    .alert p { margin: 0.3rem 0 0; color: var(--muted); }
+    .mode-pill {
+      display: inline-block; padding: 0.2rem 0.55rem;
+      background: rgba(61, 214, 140, 0.15); color: var(--accent);
+      font-weight: 700; font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 class="brand">Drone Surveillance</h1>
+      <p class="sub">IA embarquée · patrouille Tunis · moteur C</p>
+    </div>
+    <div class="live"><span class="dot"></span> LIVE · localhost:5055</div>
+  </header>
+  <main>
+    <section class="panel map" id="map">
+      <div class="drone-marker" id="drone"></div>
+    </section>
+    <section class="panel">
+      <h2>Télémétrie</h2>
+      <div class="stats">
+        <div class="stat"><span>Mode</span><strong id="mode">—</strong></div>
+        <div class="stat"><span>Altitude</span><strong id="alt">—</strong></div>
+        <div class="stat"><span>Vitesse</span><strong id="speed">—</strong></div>
+        <div class="stat"><span>Cap</span><strong id="heading">—</strong></div>
+        <div class="stat"><span>GPS</span><strong id="gps">—</strong></div>
+        <div class="stat"><span>Waypoint</span><strong id="wp">—</strong></div>
+      </div>
+      <div class="stat" style="margin-top:1rem"><span>Batterie</span><strong id="batt">—</strong></div>
+      <div class="battery-bar"><i id="battBar"></i></div>
+    </section>
+    <section class="panel alert ok" id="alertBox">
+      <h2>IA Surveillance</h2>
+      <strong id="alertTitle">Zone calme</strong>
+      <p id="alertDetail">En attente de télémétrie…</p>
+    </section>
+  </main>
+  <script>
+    const wps = [
+      { lat: 36.8065, lon: 10.1815 },
+      { lat: 36.8100, lon: 10.1850 },
+      { lat: 36.8080, lon: 10.1900 },
+      { lat: 36.8040, lon: 10.1860 }
+    ];
+    const bounds = {
+      minLat: 36.802, maxLat: 36.812,
+      minLon: 10.178, maxLon: 10.193
+    };
+    const map = document.getElementById("map");
+    wps.forEach((w) => {
+      const el = document.createElement("div");
+      el.className = "wp";
+      el.style.left = ((w.lon - bounds.minLon) / (bounds.maxLon - bounds.minLon) * 100) + "%";
+      el.style.top = ((bounds.maxLat - w.lat) / (bounds.maxLat - bounds.minLat) * 100) + "%";
+      map.appendChild(el);
+    });
+
+    async function tick() {
+      try {
+        const res = await fetch("/api/status");
+        const d = await res.json();
+        document.getElementById("mode").innerHTML = '<span class="mode-pill">' + d.mode + "</span>";
+        document.getElementById("alt").textContent = d.alt.toFixed(1) + " m";
+        document.getElementById("speed").textContent = d.speed.toFixed(1) + " m/s";
+        document.getElementById("heading").textContent = Math.round(d.heading) + "°";
+        document.getElementById("gps").textContent = d.gpsSats + " sats";
+        document.getElementById("wp").textContent = d.waypoint + " (" + d.wpIndex + "/" + d.wpCount + ")";
+        document.getElementById("batt").textContent = d.battery.toFixed(1) + "% · " + d.batteryV.toFixed(1) + " V";
+        document.getElementById("battBar").style.width = Math.max(0, Math.min(100, d.battery)) + "%";
+        document.getElementById("battBar").style.background = d.battery < 25 ? "var(--danger)" : "var(--accent)";
+
+        const drone = document.getElementById("drone");
+        drone.style.left = ((d.lon - bounds.minLon) / (bounds.maxLon - bounds.minLon) * 100) + "%";
+        drone.style.top = ((bounds.maxLat - d.lat) / (bounds.maxLat - bounds.minLat) * 100) + "%";
+        drone.style.transform = "rotate(" + d.heading + "deg)";
+
+        const box = document.getElementById("alertBox");
+        if (d.alert.active) {
+          box.classList.remove("ok");
+          document.getElementById("alertTitle").textContent = "⚠ " + d.alert.type.toUpperCase() + " · " + Math.round(d.alert.confidence * 100) + "%";
+          document.getElementById("alertDetail").textContent = d.alert.label + " — " + Math.round(d.alert.bearing) + "° / " + Math.round(d.alert.distance) + " m · alertes: " + d.totalAlerts;
+        } else {
+          box.classList.add("ok");
+          document.getElementById("alertTitle").textContent = "Zone calme";
+          document.getElementById("alertDetail").textContent = "Frame #" + d.frame + " · " + d.totalAlerts + " alerte(s) cumulée(s)";
+        }
+      } catch (e) {
+        document.getElementById("alertTitle").textContent = "Serveur hors ligne";
+        document.getElementById("alertDetail").textContent = "Relance drone_web.exe";
+      }
+    }
+    tick();
+    setInterval(tick, 400);
+  </script>
+</body>
+</html>
